@@ -1,0 +1,96 @@
+:root {
+  --orange: #FF6507;
+  --tinte: #1C1C1A;
+  --papier: #F5F4F2;
+  --weiss: #FFFFFF;
+  --grau: #6B6A66;
+  --gruen: #1F7A3E;
+  --rot: #B3261E;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, sans-serif;
+  color: var(--tinte);
+  background: var(--papier);
+  line-height: 1.4;
+}
+
+#app { max-width: 640px; margin: 0 auto; padding: 16px 16px 8px; }
+main { display: flex; flex-direction: column; gap: 14px; }
+
+h1, h2 { margin: 0; }
+h1 { font-family: 'Bungee', sans-serif; font-weight: 400; text-transform: uppercase; font-size: 1.7rem; color: var(--tinte); line-height: 1.05; }
+h2 { font-size: 1.05rem; font-weight: 700; }
+
+.kopfzeile { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.untertitel { margin: 4px 0 0; color: var(--grau); font-weight: 600; }
+.logo { width: 64px; height: 64px; flex: none; }
+
+footer { text-align: center; color: var(--grau); font-size: 0.8rem; padding: 24px 0 12px; }
+
+.knopf, .marke, input[type=text] { font: inherit; }
+
+.knopf {
+  background: var(--orange); color: var(--tinte); border: 2px solid var(--tinte); border-radius: 12px;
+  padding: 14px 16px; font-weight: 700; font-size: 1rem; cursor: pointer; min-height: 48px;
+}
+.knopf:disabled { opacity: 0.4; cursor: not-allowed; }
+.knopf:focus-visible, .marke:focus-visible, input:focus-visible { outline: 3px solid var(--tinte); outline-offset: 2px; }
+.knopf-hell { background: var(--weiss); }
+.knopf-schwarz { background: var(--tinte); color: var(--weiss); }
+.knopf-weiss { background: var(--weiss); }
+.knopf-link { background: none; border: 0; text-decoration: underline; font: inherit; color: var(--grau); padding: 10px; cursor: pointer; }
+
+.erfassung { display: flex; flex-direction: column; gap: 6px; }
+.feldname { font-weight: 700; }
+.eingabezeile { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
+input[type=text] { flex: 1 1 140px; min-width: 0; border: 2px solid var(--tinte); border-radius: 8px; padding: 12px; background: var(--weiss); font-size: 1rem; }
+.goalie-wahl { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.goalie-wahl input { width: 22px; height: 22px; accent-color: var(--orange); }
+
+.fehler { margin: 0; padding: 10px 12px; border: 2px solid var(--rot); border-radius: 8px; color: var(--rot); background: var(--weiss); font-weight: 600; }
+.hinweis, .zusammenfassung { margin: 0; color: var(--grau); }
+
+.spielerliste, .teamliste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.spielerzeile, .teamzeile { display: flex; align-items: center; gap: 10px; background: var(--weiss); border: 2px solid var(--tinte); border-radius: 8px; padding: 8px 12px; }
+.name { flex: 1; font-weight: 600; overflow-wrap: anywhere; }
+
+.marke { border: 2px solid var(--tinte); border-radius: 999px; padding: 4px 12px; background: var(--weiss); font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+.marke-goalie { background: var(--orange); }
+.teamzeile .marke { cursor: default; padding: 2px 10px; }
+.entfernen { border: 0; background: none; font-size: 1.2rem; cursor: pointer; padding: 8px; color: var(--grau); min-width: 40px; min-height: 40px; }
+
+.teams { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+.team { border: 2px solid var(--tinte); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.team-schwarz { background: var(--tinte); color: var(--weiss); }
+.team-weiss { background: var(--weiss); }
+.team .teamzeile { background: transparent; border: 0; padding: 4px 0; border-bottom: 1px solid currentColor; border-radius: 0; opacity: 1; }
+.team .teamzeile .marke { color: var(--tinte); }
+.torhueter { flex: none; }
+.nummer { flex: none; font-family: 'Bungee', sans-serif; min-width: 1.6em; color: var(--orange); }
+.team-weiss .nummer { color: var(--tinte); }
+
+.ergebnis-knoepfe { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ergebnis-knoepfe .knopf-hell { grid-column: 1 / -1; order: 3; }
+
+.plus { color: var(--gruen); font-weight: 700; }
+.teamzeile .plus { font-size: 1.1rem; }
+
+.tabellenrahmen { overflow-x: auto; border: 2px solid var(--tinte); border-radius: 12px; background: var(--weiss); }
+.rangliste { width: 100%; border-collapse: collapse; }
+.rangliste th, .rangliste td { padding: 8px 6px; text-align: left; }
+.rangliste th { font-size: 0.8rem; text-transform: uppercase; background: var(--papier); border-bottom: 2px solid var(--tinte); }
+.rangliste tbody tr + tr td { border-top: 1px solid #DDDCD8; }
+.rangliste .zahl { text-align: right; font-variant-numeric: tabular-nums; }
+.rangliste .rang { font-family: 'Bungee', sans-serif; width: 2.4em; text-align: center; }
+.rangliste .punkte { font-weight: 700; white-space: nowrap; }
+
+.podest { display: flex; flex-direction: column; gap: 8px; }
+.podeststufe { display: flex; align-items: center; gap: 12px; border: 2px solid var(--tinte); border-radius: 12px; padding: 12px; background: var(--weiss); }
+.stufe-1 { background: var(--orange); font-size: 1.15rem; }
+.medaille { font-size: 1.8rem; }
+.podeststufe .name { font-weight: 700; }
+.podeststufe .punkte { font-weight: 700; white-space: nowrap; }

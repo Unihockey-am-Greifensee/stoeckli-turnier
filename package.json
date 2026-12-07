@@ -1,0 +1,10 @@
+{
+  "name": "stoeckli-turnier",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Stöckli-Turnier der Grizzlys: Teams schwarz/weiss auslosen, Sieger erfassen, Punkte zählen",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}
