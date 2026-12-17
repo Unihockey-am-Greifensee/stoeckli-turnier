@@ -94,9 +94,9 @@ export class App {
     try {
       const text = await this.textErkennung.erkennen(datei);
       this.foto = { namen: NamenAusText.extrahieren(text) };
-    } catch {
+    } catch (fehler) {
       this.foto = null;
-      this.fehlermeldung = 'Das Bild konnte nicht gelesen werden. Bitte Internetverbindung prüfen und es nochmals versuchen.';
+      this.fehlermeldung = `Das Bild konnte nicht gelesen werden (${fehler?.message || fehler || 'unbekannter Fehler'}). Bitte Internetverbindung prüfen und es nochmals versuchen.`;
     }
     this.zeichnen();
   }
