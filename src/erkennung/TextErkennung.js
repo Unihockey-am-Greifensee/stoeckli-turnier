@@ -1,6 +1,7 @@
 const TESSERACT_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.esm.min.js';
 const SPRACHE = 'deu';
-const MAX_SEITE_PIXEL = 1800;
+const MAX_SEITE_PIXEL = 2000;
+const SEITENANALYSE_AUTOMATISCH = '3';
 
 /**
  * Liest Text aus einem Bild (Foto oder Screenshot), direkt im Browser mit Tesseract.
@@ -10,11 +11,18 @@ export class TextErkennung {
   async erkennen(bilddatei) {
     const [bild, tesseractModul] = await Promise.all([TextErkennung.verkleinern(bilddatei), import(TESSERACT_URL)]);
     const tesseract = tesseractModul.default ?? tesseractModul;
-    const ergebnis = await tesseract.recognize(bild, SPRACHE);
-    return ergebnis.data.text;
+    const arbeiter = await tesseract.createWorker(SPRACHE);
+    try {
+      // Seitenanalyse «automatisch» (3): findet Tabellenspalten und lässt Kopfzeilen weg. Der Standard (ein Textblock) liest Tabellen schlecht.
+      await arbeiter.setParameters({ tessedit_pageseg_mode: SEITENANALYSE_AUTOMATISCH });
+      const ergebnis = await arbeiter.recognize(bild);
+      return ergebnis.data.text;
+    } finally {
+      await arbeiter.terminate();
+    }
   }
 
-  /** Grosse Handyfotos werden verkleinert (schneller, gleich gut lesbar). Das img-Element dreht nach Exif selbst, in jedem Browser. */
+  /** Nur sehr grosse Handyfotos werden verkleinert (schneller). Weiter unten verschlechtert Verkleinern die Erkennung deutlich, deshalb nicht unter 2000 Pixel. Das img-Element dreht nach Exif selbst, in jedem Browser. */
   static async verkleinern(bilddatei) {
     const adresse = URL.createObjectURL(bilddatei);
     try {

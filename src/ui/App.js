@@ -17,7 +17,7 @@ export class App {
   constructor(wurzel, browserspeicher, textErkennung = new TextErkennung()) {
     this.wurzel = wurzel;
     this.textErkennung = textErkennung;
-    this.foto = null; // null | { wirdGelesen: true } | { namen: [...] }
+    this.foto = null; // null | { wirdGelesen: true } | { vorschlaege: [{name, sicher}, ...] }
     this.zufall = new Zufall();
     this.turnierSpeicher = new TurnierSpeicher(browserspeicher);
     this.spielerlistenSpeicher = new SpielerlistenSpeicher(browserspeicher);
@@ -39,8 +39,8 @@ export class App {
   }
 
   aktuelleAnsicht() {
-    if (!this.turnier && this.foto?.namen) {
-      return { inhalt: FotoPruefAnsicht.erstellen({ namen: this.foto.namen, aktionen: this.fotoAktionen() }) };
+    if (!this.turnier && this.foto?.vorschlaege) {
+      return { inhalt: FotoPruefAnsicht.erstellen({ vorschlaege: this.foto.vorschlaege, aktionen: this.fotoAktionen() }) };
     }
     if (!this.turnier) return this.spielerlistenAnsicht();
     const phase = this.turnier.phase();
@@ -93,7 +93,7 @@ export class App {
     this.zeichnen();
     try {
       const text = await this.textErkennung.erkennen(datei);
-      this.foto = { namen: NamenAusText.extrahieren(text) };
+      this.foto = { vorschlaege: NamenAusText.extrahieren(text) };
     } catch (fehler) {
       this.foto = null;
       this.fehlermeldung = `Das Bild konnte nicht gelesen werden (${fehler?.message || fehler || 'unbekannter Fehler'}). Bitte Internetverbindung prüfen und es nochmals versuchen.`;
