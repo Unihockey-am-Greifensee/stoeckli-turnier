@@ -1,6 +1,7 @@
 import { FotoPruefAnsicht } from './FotoPruefAnsicht.js';
 import { RundenAnsicht } from './RundenAnsicht.js';
 import { SchlussrangAnsicht } from './SchlussrangAnsicht.js';
+import { VERSION } from './Version.js';
 import { NamenAusText } from '../domain/NamenAusText.js';
 import { Spielerliste } from '../domain/Spielerliste.js';
 import { SpielerlistenAnsicht } from './SpielerlistenAnsicht.js';
@@ -162,6 +163,6 @@ export class App {
   }
 
   static fusszeile() {
-    return Dom.element('footer', { text: `© ${new Date().getFullYear()} Unihockey am Greifensee` });
+    return Dom.element('footer', { text: `© ${new Date().getFullYear()} Unihockey am Greifensee · Stand ${VERSION}` });
   }
 }
