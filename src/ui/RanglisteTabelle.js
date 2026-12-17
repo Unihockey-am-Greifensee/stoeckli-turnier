@@ -26,7 +26,7 @@ export class RanglisteTabelle {
     ]);
     return Dom.element('tr', {}, [
       Dom.element('td', { text: String(eintrag.rang), klasse: 'rang' }),
-      Dom.element('td', { text: eintrag.spieler.name + (eintrag.spieler.istGoalie ? ' 🥅' : '') }),
+      Dom.element('td', { text: eintrag.spieler.name + (eintrag.spieler.istGoalie ? ' 🥅' : '') + (eintrag.spieler.aktiv ? '' : ' (weg)') }),
       punkte,
       Dom.element('td', { text: String(eintrag.spiele), klasse: 'zahl' }),
       Dom.element('td', { text: String(eintrag.siege), klasse: 'zahl' }),

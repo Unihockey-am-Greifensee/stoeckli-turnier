@@ -99,3 +99,13 @@ input[type=text] { flex: 1 1 140px; min-width: 0; border: 2px solid var(--tinte)
 .medaille { font-size: 1.8rem; }
 .podeststufe .name { font-weight: 700; }
 .podeststufe .punkte { font-weight: 700; white-space: nowrap; }
+
+.kopf-rechts { display: flex; align-items: center; gap: 10px; flex: none; }
+.menue { position: relative; }
+.menue summary { list-style: none; cursor: pointer; font-size: 1.5rem; line-height: 1; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--tinte); border-radius: 12px; background: var(--weiss); user-select: none; }
+.menue summary::-webkit-details-marker { display: none; }
+.menue[open] summary { background: var(--orange); }
+.menue-liste { position: absolute; right: 0; top: 56px; z-index: 5; display: flex; flex-direction: column; min-width: 200px; background: var(--weiss); border: 2px solid var(--tinte); border-radius: 12px; overflow: hidden; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18); }
+.menue-eintrag { font: inherit; font-weight: 700; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--tinte); padding: 14px 16px; min-height: 48px; cursor: pointer; }
+.menue-eintrag:last-child { border-bottom: 0; }
+.menue-eintrag:hover, .menue-eintrag:focus-visible { background: var(--orange); outline: none; }

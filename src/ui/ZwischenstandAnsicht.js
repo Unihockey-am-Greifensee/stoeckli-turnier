@@ -12,14 +12,14 @@ const ERGEBNISTEXTE = {
 /**
  * Nach einem Spiel: erst die Spielübersicht (wer Punkte geholt hat), dann die Gesamtübersicht.
  * Vor dem ersten Spiel nur die Aufforderung, ein Spiel zu generieren.
- * aktionen = { naechstesSpiel(), ergebnisZuruecknehmen(), beenden() }
+ * aktionen = { naechstesSpiel(), ergebnisZuruecknehmen(), beenden() }, menue = Einträge fürs Menü oben rechts
  */
 export class ZwischenstandAnsicht {
-  static erstellen({ turnier, aktionen }) {
+  static erstellen({ turnier, aktionen, menue }) {
     const runde = turnier.letzteAbgeschlosseneRunde();
     const abschnitte = runde ? [ZwischenstandAnsicht.spieluebersicht(turnier, runde), ZwischenstandAnsicht.gesamtuebersicht(turnier, runde)] : [];
     return Dom.element('main', {}, [
-      Kopfzeile.erstellen(runde ? `Nach Spiel ${runde.nummer}` : 'Bereit'),
+      Kopfzeile.erstellen(runde ? `Nach Spiel ${runde.nummer}` : 'Bereit', menue),
       ...abschnitte,
       Dom.knopf('Nächstes Spiel generieren', aktionen.naechstesSpiel),
       runde ? Dom.knopf('Resultat zurücknehmen', aktionen.ergebnisZuruecknehmen, { klasse: 'knopf knopf-hell' }) : null,

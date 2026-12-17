@@ -52,7 +52,7 @@ Torhüter erhalten Punkte wie alle anderen.
 ## Korrekturen
 
 - Nur **die letzte Runde** lässt sich rückgängig machen (Resultat zurücknehmen oder die ganze Runde verwerfen).
-- Die Spielerliste ist nach dem Start fix (Wunsch bei Bedarf: Backlog SK-2).
+- Über das Menü («☰» oben rechts) lässt sich die Spielerliste während des Turniers ändern: Neue starten mit 0 Punkten und werden ab dem nächsten Spiel eingeteilt, Fehlende scheiden aus (Punkte bleiben in der Rangliste, markiert mit «(weg)»). Ändert sich etwas bei laufendem Spiel, wird dieses verworfen und neu gelost. Ebenfalls im Menü: «Neues Turnier» (mit Rückfrage). Nach dem Beenden ist die Liste fix.
 
 ## Später geplant
 

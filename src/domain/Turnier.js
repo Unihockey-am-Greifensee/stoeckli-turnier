@@ -39,6 +39,11 @@ export class Turnier {
     return this.offeneRunde() ? 'offeneRunde' : 'zwischenstand';
   }
 
+  /** Wer noch mitspielt. Ausgetretene bleiben in `spieler` (Rangliste, alte Runden), werden aber nicht mehr eingeteilt. */
+  aktiveSpieler() {
+    return this.spieler.filter((s) => s.aktiv);
+  }
+
   spielerMitId(id) {
     return this.spieler.find((s) => s.id === id) ?? null;
   }
@@ -46,7 +51,7 @@ export class Turnier {
   neueRunde() {
     this.sicherstellenDassNichtBeendet();
     if (this.offeneRunde()) throw new Error('Die aktuelle Runde ist noch offen: erst das Ergebnis erfassen.');
-    const { schwarz, weiss } = this.teameinteilung.einteilen(this.spieler);
+    const { schwarz, weiss } = this.teameinteilung.einteilen(this.aktiveSpieler());
     const runde = new Runde({
       nummer: this.runden.length + 1,
       schwarz: schwarz.map((s) => s.id),
@@ -54,6 +59,51 @@ export class Turnier {
     });
     this.runden.push(runde);
     return runde;
+  }
+
+  /** Eine Liste zum Bearbeiten: Kopien der aktiven Personen, neue Nummern beginnen nach allen bisherigen. */
+  spielerlisteZumAendern() {
+    const kopien = this.aktiveSpieler().map((s) => new Spieler({ id: s.id, name: s.name, istGoalie: s.istGoalie }));
+    const hoechsteId = this.spieler.reduce((hoechste, s) => Math.max(hoechste, s.id), 0);
+    return new Spielerliste(kopien, hoechsteId + 1);
+  }
+
+  /**
+   * Übernimmt eine bearbeitete Liste (siehe spielerlisteZumAendern): Neue kommen dazu (mit 0 Punkten, ab dem nächsten Spiel),
+   * Fehlende scheiden aus (Punkte bleiben), eine ausgetretene Person mit gleichem Namen kehrt zurück.
+   * Ändert sich etwas und läuft ein Spiel, wird es verworfen (die Teams stimmen nicht mehr); neu losen ist Sache des Aufrufers.
+   * @returns {boolean} ob sich etwas geändert hat
+   */
+  spielerAbgleichen(liste) {
+    this.sicherstellenDassNichtBeendet();
+    const gewuenscht = liste.alle();
+    if (gewuenscht.length < Spielerliste.MINDESTANZAHL_FUER_TURNIER) {
+      throw new Error(`Es braucht mindestens ${Spielerliste.MINDESTANZAHL_FUER_TURNIER} Personen.`);
+    }
+    let geaendert = false;
+    const bleibenIds = new Set();
+    gewuenscht.forEach((wunsch) => {
+      const name = wunsch.name.toLowerCase();
+      const vorhanden = this.spieler.find((s) => s.id === wunsch.id) ?? this.spieler.find((s) => !s.aktiv && s.name.toLowerCase() === name);
+      if (!vorhanden) {
+        this.spieler.push(new Spieler({ id: wunsch.id, name: wunsch.name, istGoalie: wunsch.istGoalie }));
+        bleibenIds.add(wunsch.id);
+        geaendert = true;
+        return;
+      }
+      if (!vorhanden.aktiv || vorhanden.istGoalie !== wunsch.istGoalie) geaendert = true;
+      vorhanden.aktiv = true;
+      vorhanden.istGoalie = wunsch.istGoalie;
+      bleibenIds.add(vorhanden.id);
+    });
+    this.spieler.forEach((s) => {
+      if (s.aktiv && !bleibenIds.has(s.id)) {
+        s.aktiv = false;
+        geaendert = true;
+      }
+    });
+    if (geaendert && this.offeneRunde()) this.runden.pop();
+    return geaendert;
   }
 
   ergebnisErfassen(ergebnis) {

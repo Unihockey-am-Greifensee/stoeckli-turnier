@@ -7,13 +7,13 @@ const TEAMNAMEN = { [Teamfarbe.SCHWARZ]: 'Schwarz', [Teamfarbe.WEISS]: 'Weiss' }
 
 /**
  * Offene Runde: zwei nummerierte Teams, darunter die Sieger-Wahl.
- * aktionen = { ergebnisErfassen(ergebnis), rundeVerwerfen() }
+ * aktionen = { ergebnisErfassen(ergebnis), rundeVerwerfen() }, menue = Einträge fürs Menü oben rechts
  */
 export class RundenAnsicht {
-  static erstellen({ turnier, runde, aktionen }) {
+  static erstellen({ turnier, runde, aktionen, menue }) {
     const teams = Teamfarbe.alle().map((farbe) => RundenAnsicht.team(turnier, runde, farbe));
     return Dom.element('main', {}, [
-      Kopfzeile.erstellen(`Spiel ${runde.nummer}`),
+      Kopfzeile.erstellen(`Spiel ${runde.nummer}`, menue),
       Dom.element('div', { klasse: 'teams' }, teams),
       Dom.element('h2', { text: 'Wer hat gewonnen?' }),
       Dom.element('div', { klasse: 'ergebnis-knoepfe' }, [

@@ -4,9 +4,10 @@ import { Spieler } from './Spieler.js';
 export class Spielerliste {
   static MINDESTANZAHL_FUER_TURNIER = 2;
 
-  constructor(spieler = []) {
+  /** `naechsteId`: erste Nummer für neue Personen; Mindestwert, falls schon Personen (zum Beispiel Ausgetretene) Nummern belegen. */
+  constructor(spieler = [], naechsteId = 1) {
     this.spieler = spieler;
-    this.naechsteId = spieler.reduce((hoechste, s) => Math.max(hoechste, s.id), 0) + 1;
+    this.naechsteId = Math.max(naechsteId, spieler.reduce((hoechste, s) => Math.max(hoechste, s.id), 0) + 1);
   }
 
   alle() {

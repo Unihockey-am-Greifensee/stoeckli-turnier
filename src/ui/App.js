@@ -25,6 +25,7 @@ export class App {
     this.turnier = this.turnierSpeicher.laden(this.zufall);
     this.entwurf = new Spielerliste();
     this.fehlermeldung = null;
+    this.spielerAendern = false; // true: Spielerliste des laufenden Turniers wird bearbeitet (this.entwurf)
   }
 
   starten() {
@@ -40,22 +41,30 @@ export class App {
   }
 
   aktuelleAnsicht() {
-    if (!this.turnier && this.foto?.vorschlaege) {
+    const listeBearbeiten = !this.turnier || this.spielerAendern;
+    if (listeBearbeiten && this.foto?.vorschlaege) {
       return { inhalt: FotoPruefAnsicht.erstellen({ vorschlaege: this.foto.vorschlaege, aktionen: this.fotoAktionen() }) };
     }
-    if (!this.turnier) return this.spielerlistenAnsicht();
+    if (listeBearbeiten) return this.spielerlistenAnsicht();
     const phase = this.turnier.phase();
     if (phase === 'offeneRunde') {
-      return { inhalt: RundenAnsicht.erstellen({ turnier: this.turnier, runde: this.turnier.offeneRunde(), aktionen: this.rundenAktionen() }) };
+      return { inhalt: RundenAnsicht.erstellen({ turnier: this.turnier, runde: this.turnier.offeneRunde(), aktionen: this.rundenAktionen(), menue: this.menue() }) };
     }
     if (phase === 'beendet') {
       return { inhalt: SchlussrangAnsicht.erstellen({ turnier: this.turnier, aktionen: { neuesTurnier: () => this.neuesTurnier() } }) };
     }
-    return { inhalt: ZwischenstandAnsicht.erstellen({ turnier: this.turnier, aktionen: this.zwischenstandAktionen() }) };
+    return { inhalt: ZwischenstandAnsicht.erstellen({ turnier: this.turnier, aktionen: this.zwischenstandAktionen(), menue: this.menue() }) };
+  }
+
+  menue() {
+    return [
+      { text: 'Spieler ändern', beiKlick: () => this.spielerAenderungBeginnen() },
+      { text: 'Neues Turnier', beiKlick: () => this.neuesTurnier() },
+    ];
   }
 
   spielerlistenAnsicht() {
-    const letzteListe = this.spielerlistenSpeicher.laden();
+    const letzteListe = this.spielerAendern ? new Spielerliste() : this.spielerlistenSpeicher.laden();
     const { wurzel, nameFeld } = SpielerlistenAnsicht.erstellen({
       spielerliste: this.entwurf,
       letzteListeAnzahl: letzteListe.anzahl(),
@@ -67,8 +76,10 @@ export class App {
         goalieUmschalten: (id) => this.ausfuehren(() => this.entwurf.goalieUmschalten(id)),
         letzteListeUebernehmen: () => this.ausfuehren(() => (this.entwurf = letzteListe)),
         fotoWaehlen: (datei) => this.fotoLesen(datei),
-        starten: () => this.turnierStarten(),
+        starten: () => (this.spielerAendern ? this.spielerAenderungAbschliessen() : this.turnierStarten()),
+        abbrechen: this.spielerAendern ? () => this.spielerAenderungAbbrechen() : null,
       },
+      ...(this.spielerAendern ? this.aenderungsTexte() : {}),
     });
     return { inhalt: wurzel, nameFeld };
   }
@@ -126,6 +137,40 @@ export class App {
     };
   }
 
+  aenderungsTexte() {
+    return {
+      titel: 'Spieler ändern',
+      startText: this.turnier.offeneRunde() ? 'Übernehmen und neu losen' : 'Übernehmen',
+      hinweis: this.turnier.offeneRunde()
+        ? 'Punkte bleiben erhalten. Wer fehlt, scheidet aus (Punkte bleiben in der Rangliste). Bei einer Änderung wird das laufende Spiel verworfen und neu gelost.'
+        : 'Punkte bleiben erhalten. Wer fehlt, scheidet aus (Punkte bleiben in der Rangliste). Neue starten mit 0 Punkten.',
+    };
+  }
+
+  spielerAenderungBeginnen() {
+    this.entwurf = this.turnier.spielerlisteZumAendern();
+    this.spielerAendern = true;
+    this.fehlermeldung = null;
+    this.zeichnen();
+  }
+
+  spielerAenderungAbbrechen() {
+    this.spielerAendern = false;
+    this.entwurf = new Spielerliste();
+    this.fehlermeldung = null;
+    this.zeichnen();
+  }
+
+  spielerAenderungAbschliessen() {
+    this.aendern(() => {
+      const hatteOffeneRunde = Boolean(this.turnier.offeneRunde());
+      const geaendert = this.turnier.spielerAbgleichen(this.entwurf);
+      if (geaendert && hatteOffeneRunde) this.turnier.neueRunde();
+      this.spielerAendern = false;
+      this.entwurf = new Spielerliste();
+    });
+  }
+
   turnierStarten() {
     this.ausfuehren(() => {
       this.turnier = Turnier.starten(this.entwurf, this.zufall);
@@ -139,7 +184,9 @@ export class App {
     if (!window.confirm('Neues Turnier beginnen? Der Stand dieses Turniers wird gelöscht.')) return;
     this.turnierSpeicher.loeschen();
     this.turnier = null;
+    this.spielerAendern = false;
     this.entwurf = new Spielerliste();
+    this.fehlermeldung = null;
     this.zeichnen();
   }
 

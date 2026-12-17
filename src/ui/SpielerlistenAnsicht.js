@@ -3,10 +3,11 @@ import { Kopfzeile } from './Kopfzeile.js';
 
 /**
  * Teilnehmende erfassen. Zeigt an und leitet weiter:
- * aktionen = { hinzufuegen(name, istGoalie), entfernen(id), goalieUmschalten(id), letzteListeUebernehmen(), fotoWaehlen(datei), starten() }
+ * aktionen = { hinzufuegen(name, istGoalie), entfernen(id), goalieUmschalten(id), letzteListeUebernehmen(), fotoWaehlen(datei), starten(), abbrechen()? }
+ * titel: Untertitel der Seite; startText: Beschriftung des Hauptknopfs; hinweis: optionaler Hinweis; `abbrechen` nur beim Ändern während des Turniers.
  */
 export class SpielerlistenAnsicht {
-  static erstellen({ spielerliste, letzteListeAnzahl, fehlermeldung, fotoWirdGelesen, aktionen }) {
+  static erstellen({ spielerliste, letzteListeAnzahl, fehlermeldung, fotoWirdGelesen, aktionen, titel = 'Wer ist heute dabei?', startText = 'Spiel generieren', hinweis = null }) {
     const nameFeld = Dom.element('input', {
       attribute: { type: 'text', id: 'name', placeholder: 'Name', autocomplete: 'off', autocapitalize: 'words', maxlength: 40 },
     });
@@ -56,15 +57,17 @@ export class SpielerlistenAnsicht {
     const zusammenfassung = `${spielerliste.anzahl()} Personen, davon ${spielerliste.anzahlGoalies()} Goalie${spielerliste.anzahlGoalies() === 1 ? '' : 's'}`;
 
     const wurzel = Dom.element('main', {}, [
-      Kopfzeile.erstellen('Wer ist heute dabei?'),
+      Kopfzeile.erstellen(titel),
+      hinweis ? Dom.element('p', { klasse: 'hinweis', text: hinweis }) : null,
       formular,
       fotoWahl,
       fehlermeldung ? Dom.element('p', { klasse: 'fehler', text: fehlermeldung, attribute: { role: 'alert' } }) : null,
       uebernehmen,
       Dom.element('ul', { klasse: 'spielerliste' }, zeilen),
       Dom.element('p', { klasse: 'zusammenfassung', text: zusammenfassung }),
-      Dom.knopf('Spiel generieren', aktionen.starten, { deaktiviert: !spielerliste.kannTurnierStarten() }),
+      Dom.knopf(startText, aktionen.starten, { deaktiviert: !spielerliste.kannTurnierStarten() }),
       spielerliste.kannTurnierStarten() ? null : Dom.element('p', { klasse: 'hinweis', text: 'Es braucht mindestens 2 Personen.' }),
+      aktionen.abbrechen ? Dom.knopf('Abbrechen', aktionen.abbrechen, { klasse: 'knopf knopf-hell' }) : null,
     ]);
     return { wurzel, nameFeld };
   }

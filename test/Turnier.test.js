@@ -136,3 +136,87 @@ test('Podest des Turniers: Siegerteam steht vorne, ohne Punkte kein Podest', () 
   const idsAufDemPodest = t.podest().flatMap((stufe) => stufe.eintraege.map((e) => e.spieler.id));
   assert.deepEqual(idsAufDemPodest.sort((a, b) => a - b), runde.spielerIdsVon('schwarz').sort((a, b) => a - b));
 });
+
+function mitListe(t, aenderung) {
+  const liste = t.spielerlisteZumAendern();
+  aenderung(liste);
+  return t.spielerAbgleichen(liste);
+}
+
+test('Wer neu dazukommt, wird ab dem nächsten Spiel eingeteilt und startet mit 0 Punkten', () => {
+  const t = turnier();
+  t.neueRunde();
+  t.ergebnisErfassen(Ergebnis.SCHWARZ);
+  assert.equal(mitListe(t, (l) => l.hinzufuegen('Fiona')), true);
+  const runde = t.neueRunde();
+  assert.equal(runde.spielerIdsVon('schwarz').length + runde.spielerIdsVon('weiss').length, 6);
+  const fiona = t.rangliste().find((e) => e.spieler.name === 'Fiona');
+  assert.equal(fiona.punkte, 0);
+  assert.equal(fiona.spiele, 0);
+});
+
+test('Wer ausscheidet, behält seine Punkte in der Rangliste, wird aber nicht mehr eingeteilt', () => {
+  const t = turnier();
+  const runde = t.neueRunde();
+  t.ergebnisErfassen(Ergebnis.UNENTSCHIEDEN);
+  const anna = t.spieler.find((s) => s.name === 'Anna');
+  mitListe(t, (l) => l.entfernen(anna.id));
+  assert.equal(t.rangliste().find((e) => e.spieler.name === 'Anna').punkte, 1);
+  const naechste = t.neueRunde();
+  const eingeteilt = [...naechste.spielerIdsVon('schwarz'), ...naechste.spielerIdsVon('weiss')];
+  assert.equal(eingeteilt.length, 4);
+  assert.ok(!eingeteilt.includes(anna.id));
+  assert.equal(runde.spielerIdsVon('schwarz').concat(runde.spielerIdsVon('weiss')).length, 5);
+});
+
+test('Eine ausgetretene Person mit gleichem Namen kehrt zurück statt doppelt zu erscheinen', () => {
+  const t = turnier();
+  const anna = t.spieler.find((s) => s.name === 'Anna');
+  mitListe(t, (l) => l.entfernen(anna.id));
+  mitListe(t, (l) => l.hinzufuegen('anna'));
+  assert.equal(t.spieler.filter((s) => s.name.toLowerCase() === 'anna').length, 1);
+  assert.equal(anna.aktiv, true);
+});
+
+test('Goalie-Wechsel zählt als Änderung, unverändert nicht', () => {
+  const t = turnier();
+  assert.equal(mitListe(t, () => {}), false);
+  const anna = t.spieler.find((s) => s.name === 'Anna');
+  assert.equal(mitListe(t, (l) => l.goalieUmschalten(anna.id)), true);
+  assert.equal(anna.istGoalie, true);
+});
+
+test('Bei einer Änderung wird das laufende Spiel verworfen, sonst bleibt es', () => {
+  const t = turnier();
+  t.neueRunde();
+  assert.equal(mitListe(t, () => {}), false);
+  assert.ok(t.offeneRunde());
+  mitListe(t, (l) => l.hinzufuegen('Fiona'));
+  assert.equal(t.offeneRunde(), null);
+  assert.equal(t.runden.length, 0);
+});
+
+test('Weniger als 2 Personen sind nicht erlaubt und ändern nichts', () => {
+  const t = turnier(['Anna', 'Ben']);
+  const liste = t.spielerlisteZumAendern();
+  liste.entfernen(liste.alle()[0].id);
+  assert.throws(() => t.spielerAbgleichen(liste), /mindestens 2/);
+  assert.equal(t.aktiveSpieler().length, 2);
+});
+
+test('Nach dem Beenden lässt sich die Spielerliste nicht mehr ändern', () => {
+  const t = turnier();
+  t.beenden();
+  assert.throws(() => t.spielerAbgleichen(t.spielerlisteZumAendern()), /beendet/);
+});
+
+test('Ausgetretene bleiben nach Speichern und Laden ausgetreten (alte Stände ohne Angabe gelten als aktiv)', () => {
+  const t = turnier();
+  const anna = t.spieler.find((s) => s.name === 'Anna');
+  mitListe(t, (l) => l.entfernen(anna.id));
+  const geladen = Turnier.ausJson(JSON.parse(JSON.stringify(t.toJSON())), zufall());
+  assert.equal(geladen.aktiveSpieler().length, 4);
+  const alt = t.toJSON();
+  alt.spieler.forEach((s) => delete s.aktiv);
+  assert.equal(Turnier.ausJson(alt, zufall()).aktiveSpieler().length, 5);
+});
