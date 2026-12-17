@@ -37,6 +37,20 @@ export class Spielerliste {
     return neu;
   }
 
+  /** Fügt mehrere Namen als Feldspieler hinzu. Wer schon in der Liste ist (oder leer), wird übersprungen. */
+  mehrereHinzufuegen(namen) {
+    const hinzugefuegt = [];
+    const uebersprungen = [];
+    namen.forEach((name) => {
+      try {
+        hinzugefuegt.push(this.hinzufuegen(name));
+      } catch {
+        uebersprungen.push(String(name ?? '').trim());
+      }
+    });
+    return { hinzugefuegt, uebersprungen: uebersprungen.filter((name) => name !== '') };
+  }
+
   entfernen(id) {
     this.spieler = this.spieler.filter((s) => s.id !== id);
   }

@@ -11,6 +11,7 @@ Version 1 (ein Coach, ein Ger채t, Handy zuerst) gebaut und im Handy-Format gepr�
 - Reines HTML und JavaScript als ES-Module, **kein Build**. `index.html` l채dt `src/ui/start.js`, das `App` mit dem Browser-Speicher verbindet.
 - `src/domain/`: Fachlogik ohne Browser-Bezug, getestet (`npm test`, `node --test`). Eine Klasse pro Datei.
 - `src/speicher/`: Anbindung an `localStorage` (Turnierstand, zuletzt benutzte Spielerliste).
+- `src/erkennung/`: Texterkennung aus Bildern (Tesseract.js, wird beim ersten Gebrauch vom CDN jsdelivr geladen; im Browser gepr체ft, nicht in `npm test`).
 - `src/ui/`: Anzeige, ohne Fachlogik. Die UI zeigt an und leitet Eingaben weiter.
 - Zufall wird als Funktion (`() => Zahl von 0 bis unter 1`) in die Logik gegeben, damit Tests mit festem Zufall laufen.
 - Design wie die anderen Grizzlys-Tools: Orange `#FF6507`, Bungee f체r Titel, Inter f체r Text, 2-px-Rahmen ohne Schatten. Die Schriften stehen als Base64 in `css/schriften.css` (Quelle: nachwuchs-training), damit sie auch in Google Sites funktionieren.

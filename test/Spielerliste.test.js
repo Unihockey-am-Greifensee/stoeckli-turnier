@@ -62,3 +62,13 @@ test('Eine Liste ohne Stand der Ids (aus altem Speicher) lässt sich laden', () 
   assert.equal(Spielerliste.ausJson(null).anzahl(), 0);
   assert.equal(Spielerliste.ausJson({}).anzahl(), 0);
 });
+
+test('Mehrere Namen hinzufügen: Bekannte und leere werden übersprungen, der Rest kommt als Feldspieler dazu', () => {
+  const liste = new Spielerliste();
+  liste.hinzufuegen('Anna');
+  const ergebnis = liste.mehrereHinzufuegen(['anna', 'Ben', '  ', 'Cleo']);
+  assert.deepEqual(ergebnis.hinzugefuegt.map((s) => s.name), ['Ben', 'Cleo']);
+  assert.deepEqual(ergebnis.uebersprungen, ['anna']);
+  assert.equal(liste.anzahl(), 3);
+  assert.equal(liste.anzahlGoalies(), 0);
+});

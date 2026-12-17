@@ -17,6 +17,7 @@ Ein Coach organisiert mit einer Gruppe einen Stöckli-Abend: Alle Anwesenden wer
 ## Ablauf
 
 1. **Spielerliste erfassen:** Name eintippen, pro Person «Goalie» oder «Feldspieler» (Standard Feldspieler). Letzte Liste übernehmen möglich. Mindestens 2 Personen.
+   - **Namen aus Bild:** Foto oder Screenshot einer Liste wählen, die Namen werden im Browser erkannt (Tesseract, deutsch). Vor dem Übernehmen prüft und korrigiert der Coach die Treffer. Übernommen wird als Feldspieler, Goalies markiert der Coach danach. Das Bild verlässt das Gerät nie. Gedacht für gedruckte Listen, Handschrift wird nur unsicher erkannt.
 2. **«Spiel generieren»:** Alle werden zufällig in Schwarz und Weiss eingeteilt und pro Team durchnummeriert (die Nummer ist die Wechselreihenfolge). Die Torhüter stehen im Team zuoberst.
 3. **Sieger wählen:** Schwarz, Weiss oder Unentschieden.
 4. **Spielübersicht:** Zeigt die Personen des Siegerteams mit ihren Punkten aus diesem Spiel.

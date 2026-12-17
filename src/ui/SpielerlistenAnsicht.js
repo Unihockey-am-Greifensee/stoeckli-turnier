@@ -3,10 +3,10 @@ import { Kopfzeile } from './Kopfzeile.js';
 
 /**
  * Teilnehmende erfassen. Zeigt an und leitet weiter:
- * aktionen = { hinzufuegen(name, istGoalie), entfernen(id), goalieUmschalten(id), letzteListeUebernehmen(), starten() }
+ * aktionen = { hinzufuegen(name, istGoalie), entfernen(id), goalieUmschalten(id), letzteListeUebernehmen(), fotoWaehlen(datei), starten() }
  */
 export class SpielerlistenAnsicht {
-  static erstellen({ spielerliste, letzteListeAnzahl, fehlermeldung, aktionen }) {
+  static erstellen({ spielerliste, letzteListeAnzahl, fehlermeldung, fotoWirdGelesen, aktionen }) {
     const nameFeld = Dom.element('input', {
       attribute: { type: 'text', id: 'name', placeholder: 'Name', autocomplete: 'off', autocapitalize: 'words', maxlength: 40 },
     });
@@ -29,6 +29,15 @@ export class SpielerlistenAnsicht {
         ? Dom.knopf(`Letzte Liste übernehmen (${letzteListeAnzahl})`, aktionen.letzteListeUebernehmen, { klasse: 'knopf knopf-hell' })
         : null;
 
+    const bildFeld = Dom.element('input', { klasse: 'bildfeld', attribute: { type: 'file', accept: 'image/*', disabled: fotoWirdGelesen } });
+    bildFeld.addEventListener('change', () => {
+      if (bildFeld.files[0]) aktionen.fotoWaehlen(bildFeld.files[0]);
+    });
+    const fotoWahl = Dom.element('label', { klasse: `knopf knopf-hell bildwahl${fotoWirdGelesen ? ' bildwahl-aus' : ''}` }, [
+      Dom.element('span', { text: fotoWirdGelesen ? 'Namen werden gelesen …' : '📷 Namen aus Foto oder Screenshot' }),
+      bildFeld,
+    ]);
+
     const zeilen = spielerliste.alle().map((spieler) =>
       Dom.element('li', { klasse: 'spielerzeile' }, [
         Dom.element('span', { klasse: 'name', text: spieler.name }),
@@ -49,6 +58,7 @@ export class SpielerlistenAnsicht {
     const wurzel = Dom.element('main', {}, [
       Kopfzeile.erstellen('Wer ist heute dabei?'),
       formular,
+      fotoWahl,
       fehlermeldung ? Dom.element('p', { klasse: 'fehler', text: fehlermeldung, attribute: { role: 'alert' } }) : null,
       uebernehmen,
       Dom.element('ul', { klasse: 'spielerliste' }, zeilen),

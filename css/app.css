@@ -48,6 +48,11 @@ footer { text-align: center; color: var(--grau); font-size: 0.8rem; padding: 24p
 .feldname { font-weight: 700; }
 .eingabezeile { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
 input[type=text] { flex: 1 1 140px; min-width: 0; border: 2px solid var(--tinte); border-radius: 8px; padding: 12px; background: var(--weiss); font-size: 1rem; }
+.bildwahl { position: relative; display: block; text-align: center; cursor: pointer; overflow: hidden; }
+.bildwahl-aus { opacity: 0.6; cursor: progress; }
+.bildfeld { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.pruefzeile input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--orange); flex: none; }
+.pruefzeile input[type=text] { border-width: 0; padding: 6px; flex: 1; font-weight: 600; }
 .goalie-wahl { display: flex; align-items: center; gap: 6px; font-weight: 600; }
 .goalie-wahl input { width: 22px; height: 22px; accent-color: var(--orange); }
 

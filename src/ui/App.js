@@ -1,8 +1,11 @@
+import { FotoPruefAnsicht } from './FotoPruefAnsicht.js';
 import { RundenAnsicht } from './RundenAnsicht.js';
 import { SchlussrangAnsicht } from './SchlussrangAnsicht.js';
+import { NamenAusText } from '../domain/NamenAusText.js';
 import { Spielerliste } from '../domain/Spielerliste.js';
 import { SpielerlistenAnsicht } from './SpielerlistenAnsicht.js';
 import { SpielerlistenSpeicher } from '../speicher/SpielerlistenSpeicher.js';
+import { TextErkennung } from '../erkennung/TextErkennung.js';
 import { Turnier } from '../domain/Turnier.js';
 import { TurnierSpeicher } from '../speicher/TurnierSpeicher.js';
 import { ZwischenstandAnsicht } from './ZwischenstandAnsicht.js';
@@ -11,8 +14,10 @@ import { Dom } from './Dom.js';
 
 /** Verbindet Ansichten, Fachlogik und Speicher. Enthält keine Fachregeln: leitet Eingaben weiter und zeichnet neu. */
 export class App {
-  constructor(wurzel, browserspeicher) {
+  constructor(wurzel, browserspeicher, textErkennung = new TextErkennung()) {
     this.wurzel = wurzel;
+    this.textErkennung = textErkennung;
+    this.foto = null; // null | { wirdGelesen: true } | { namen: [...] }
     this.zufall = new Zufall();
     this.turnierSpeicher = new TurnierSpeicher(browserspeicher);
     this.spielerlistenSpeicher = new SpielerlistenSpeicher(browserspeicher);
@@ -34,6 +39,9 @@ export class App {
   }
 
   aktuelleAnsicht() {
+    if (!this.turnier && this.foto?.namen) {
+      return { inhalt: FotoPruefAnsicht.erstellen({ namen: this.foto.namen, aktionen: this.fotoAktionen() }) };
+    }
     if (!this.turnier) return this.spielerlistenAnsicht();
     const phase = this.turnier.phase();
     if (phase === 'offeneRunde') {
@@ -51,15 +59,46 @@ export class App {
       spielerliste: this.entwurf,
       letzteListeAnzahl: letzteListe.anzahl(),
       fehlermeldung: this.fehlermeldung,
+      fotoWirdGelesen: Boolean(this.foto?.wirdGelesen),
       aktionen: {
         hinzufuegen: (name, istGoalie) => this.ausfuehren(() => this.entwurf.hinzufuegen(name, istGoalie)),
         entfernen: (id) => this.ausfuehren(() => this.entwurf.entfernen(id)),
         goalieUmschalten: (id) => this.ausfuehren(() => this.entwurf.goalieUmschalten(id)),
         letzteListeUebernehmen: () => this.ausfuehren(() => (this.entwurf = letzteListe)),
+        fotoWaehlen: (datei) => this.fotoLesen(datei),
         starten: () => this.turnierStarten(),
       },
     });
     return { inhalt: wurzel, nameFeld };
+  }
+
+  fotoAktionen() {
+    return {
+      uebernehmen: (namen) =>
+        this.ausfuehren(() => {
+          const { uebersprungen } = this.entwurf.mehrereHinzufuegen(namen);
+          this.foto = null;
+          if (uebersprungen.length > 0) throw new Error(`Schon in der Liste: ${uebersprungen.join(', ')}.`);
+        }),
+      abbrechen: () => {
+        this.foto = null;
+        this.zeichnen();
+      },
+    };
+  }
+
+  async fotoLesen(datei) {
+    this.foto = { wirdGelesen: true };
+    this.fehlermeldung = null;
+    this.zeichnen();
+    try {
+      const text = await this.textErkennung.erkennen(datei);
+      this.foto = { namen: NamenAusText.extrahieren(text) };
+    } catch {
+      this.foto = null;
+      this.fehlermeldung = 'Das Bild konnte nicht gelesen werden. Bitte Internetverbindung prüfen und es nochmals versuchen.';
+    }
+    this.zeichnen();
   }
 
   rundenAktionen() {
